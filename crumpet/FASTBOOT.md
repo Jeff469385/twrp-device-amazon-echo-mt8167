@@ -6,7 +6,7 @@ Amazon rescue ramdisk, custom binary stage or an external crumpet.py.**
 
 The VM package also contains the separate persistent host installer
 `tools/install_bootchain.py`. See [HOST-INSTALLER.md](HOST-INSTALLER.md) for
-its supported hardware/layout and source target blocks, explicit experimental dummy-MEID option, private
+its supported hardware/layout and source target blocks, explicit dummy-MEID option, private
 per-device backups, and TWRP Boot A/B and System A/B image-writing commands.
 The RAM start itself does not install the persistent bootchain.
 

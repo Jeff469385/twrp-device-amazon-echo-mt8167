@@ -99,7 +99,7 @@ complete Boot0/TEE1 backups, captured preloader ATAGs, generated firmware and `i
 outside a public repository. A plan run performs reads and RAM writes only.
 
 Original MEID capture is **not qualified**. `--dummy-meid` explicitly chooses
-the experimental software value `EchoMuseDummyID1`; this passed the previously
+the software dummy value `EchoMuseDummyID1`; this passed the previously
 tested Alexa/audio functions on one test Dot, not a universal compatibility
 qualification. No eFuse programming is performed.
 

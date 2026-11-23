@@ -181,7 +181,7 @@ def install(args):
         raise ValueError("RAM TWRP bootchain helper differs from this VM bundle")
     collect(work / "device-data", args.adb, args.serial)
     data = load_device_data(work / "device-data")
-    data.update(meid=DUMMY_MEID, meid_source="explicit experimental dummy EchoMuseDummyID1")
+    data.update(meid=DUMMY_MEID, meid_source="explicit software dummy EchoMuseDummyID1")
     table = adb("shell", "cat /proc/mtd").decode()
     devices = {name: mtd_partition(table, name, size)
                for name, (_, size) in REQUIRED_PARTITIONS.items()}
@@ -231,7 +231,7 @@ def install(args):
             raise ValueError("device identity changed")
         (work / "install-plan.json").write_text(json.dumps(dict(
             device_serial=data["serial"], idme_sha256=sha(data["idme"]),
-            bootchain_state=state, experimental_dummy_meid=True, firmware=manifest,
+            bootchain_state=state, dummy_meid=True, firmware=manifest,
             regions=[], ubi_writes=0, efuse_writes=0, boot_image_writes=0), indent=2) + "\n")
         event("already-installed", execute=args.execute, writes=0)
         return
@@ -249,7 +249,7 @@ def install(args):
             (work / f'{item["name"]}-{kind}.bin').write_bytes(item[kind])
         plan.append(item)
     report = dict(device_serial=data["serial"], idme_sha256=sha(data["idme"]), bootchain_state=state,
-                  experimental_dummy_meid=True, firmware=manifest,
+                  dummy_meid=True, firmware=manifest,
                   regions=[{k: v for k, v in item.items() if k not in ("new", "old")} |
                            dict(new_sha256=sha(item["new"]), old_sha256=sha(item["old"])) for item in plan],
                   ubi_writes=0, efuse_writes=0, boot_image_writes=0)
@@ -301,7 +301,7 @@ def main():
     parser.add_argument("--adb", default="adb")
     parser.add_argument("--serial", default="0123456789ABCDEF", help="ADB transport serial")
     parser.add_argument("--work", required=True, type=Path, help="new private backup/output directory")
-    parser.add_argument("--dummy-meid", action="store_true", help="explicit experimental software dummy ID")
+    parser.add_argument("--dummy-meid", action="store_true", help="explicit software dummy ID")
     parser.add_argument("--no-button-fastboot", dest="button_fastboot", action="store_false", default=True,
                         help="omit the action-button LK path (compatibility with old TWRP captures)")
     parser.add_argument("--donor-dir", type=Path, help="directory containing verified NS6548 donor files")
@@ -313,7 +313,7 @@ def main():
     parser.add_argument("--yes", action="store_true")
     args = parser.parse_args()
     if not args.dummy_meid:
-        parser.error("original MEID capture is unqualified; this experimental installer requires --dummy-meid")
+        parser.error("original MEID capture is unqualified; this installer requires --dummy-meid")
     if args.execute and not args.yes:
         parser.error("--execute requires --yes")
     install(args)

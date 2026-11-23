@@ -173,7 +173,7 @@ def firmware_dtb(boot, device_data=None):
 
 def inputs(device_data=None, *, donor_preloader=None, oem_code=None, stock_pvt_dtb=None):
     if device_data is None or device_data.get("meid") is None:
-        raise ValueError("original MEID source remains unqualified; an experimental dummy requires explicit opt-in")
+        raise ValueError("original MEID source remains unqualified; a dummy MEID requires explicit opt-in")
     oem = oem_code if oem_code is not None else device_data.get("oem_code")
     if oem is None:
         raise ValueError("OEM preloader code from this unit's Boot0 (or patched TEE1) is required")
@@ -319,7 +319,7 @@ def main():
     parser.add_argument("--stock-boot0", type=Path, required=True, help="this unit's stock brhgptpl_0 backup")
     parser.add_argument("--tee1", type=Path, required=True, help="this unit's tee1 backup")
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--dummy-meid", action="store_true", help="explicit experimental EchoMuseDummyID1")
+    parser.add_argument("--dummy-meid", action="store_true", help="explicit software dummy EchoMuseDummyID1")
     parser.add_argument("--fastboot-args", type=Path, help="experimental native LK arguments, mode 99; test unit only")
     parser.add_argument("--donor-dir", type=Path, help="directory containing verified NS6548 donor files")
     parser.add_argument("--donor-ota", type=Path, help="local Fire OS 6.5.4.8 (NS6548/3252) OTA file")
@@ -330,7 +330,7 @@ def main():
     from device_data import load_device_data, DUMMY_MEID
     device_data = load_device_data(args.device_data)
     if args.dummy_meid:
-        device_data.update(meid=DUMMY_MEID, meid_source="explicit experimental dummy EchoMuseDummyID1")
+        device_data.update(meid=DUMMY_MEID, meid_source="explicit software dummy EchoMuseDummyID1")
     donor_preloader, donor_atf = donor_ota.load_donor_pair(
         donor_dir=args.donor_dir, donor_ota=args.donor_ota,
         download=args.download_donor, cache_dir=DEFAULT_DONOR_CACHE,

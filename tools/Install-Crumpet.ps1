@@ -401,7 +401,11 @@ try {
     $step = 'Fastboot and recovery'
     $devices = @(Get-AdbDevices)
     if (@($devices | Where-Object State -eq 'recovery').Count -eq 0) {
-        Write-Host 'Power off the Dot. Hold the Action button, connect power, and connect the Dot by USB.'
+        Write-Host 'To enter Fastboot on the Dot:'
+        Write-Host '  1. Unplug the Dot from power.'
+        Write-Host '  2. Connect the Dot to this PC with a USB data cable.'
+        Write-Host '  3. Press and hold the Action button (dot button).'
+        Write-Host '  4. While holding the Action button, plug the power cable into the Dot.'
         while ($true) {
             $choice = Read-Host 'Press Enter to check Fastboot, T to check TWRP instead, or Q to quit'
             if ($choice -ieq 'q') { throw 'Cancelled.' }
@@ -458,7 +462,7 @@ try {
         Write-Host "TWRP $twrp, active slot $($active.ToUpperInvariant())."
         Write-Host 'Mode: Bootchain patch only.'
         Write-Host 'The Preloader/TEE1 boot patch will be checked and installed if needed, including Action-button Fastboot.'
-        Write-Host 'It uses the experimental software dummy MEID EchoMuseDummyID1, which worked on the test Dot.'
+        Write-Host 'It uses the software dummy MEID EchoMuseDummyID1.'
         Write-Host 'Boot/System partitions, active slot selection, and Userdata will NOT be modified.'
         Write-Host "Device-specific backups and logs: $backupPath. Keep this directory private."
         Write-Host 'Original Boot0 and TEE1 are backed up before the first write. On failure, attempted blocks are rolled back and verified.'
@@ -473,7 +477,7 @@ try {
         Write-Host "Mode: Bootchain patch + FireOS Root-ADB ($transportDesc)."
         Write-Host "Authorized host ADB public key: $rootAdbPublicKey (ADB key authentication stays enabled; SELinux stays Enforcing)."
         Write-Host 'The Preloader/TEE1 boot patch will be checked and installed if needed, including Action-button Fastboot.'
-        Write-Host 'It uses the experimental software dummy MEID EchoMuseDummyID1, which worked on the test Dot.'
+        Write-Host 'It uses the software dummy MEID EchoMuseDummyID1.'
         Write-Host "Only boot_$($rootAdbInfo.target_slot) is patched from this Dot's own kernel and system files (0 writes to system and Userdata)."
         Write-Host "Device-specific backups and logs: $backupPath. Keep this directory private."
         Write-Host "Original Boot0, TEE1, and boot_$($rootAdbInfo.target_slot) are backed up before writing and automatically rolled back on failure."
@@ -482,7 +486,7 @@ try {
         $backupPath = Join-Path $bundle ('private-backups/transaction-' + [guid]::NewGuid().ToString('N'))
         Write-Host "TWRP $twrp, active slot $($active.ToUpperInvariant()). Target slot: $target."
         Write-Host 'The Preloader/TEE1 boot patch will be checked and installed if needed, including Action-button Fastboot.'
-        Write-Host 'It uses the experimental software dummy MEID EchoMuseDummyID1, which worked on the test Dot.'
+        Write-Host 'It uses the software dummy MEID EchoMuseDummyID1.'
         Write-Host "Device-specific backups and logs: $backupPath. Keep this directory private."
         Write-Host 'A mandatory rollback snapshot of the affected areas will be created before the first installation write.'
         Write-Host 'On failure, the prior bootchain, target-slot Boot/System data, and previous slot selection will be restored.'

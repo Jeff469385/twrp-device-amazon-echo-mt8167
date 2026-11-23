@@ -1,7 +1,7 @@
 """Read original IDME/devinfo via Stock Fastboot -> RAM TWRP; no USB BROM.
 
 MEID is deliberately NOT inferred here. A per-device build needs either a
-qualified original MEID source or an explicit experimental dummy-ID choice.
+qualified original MEID source or an explicit software dummy-ID choice.
 """
 import hashlib
 import json
