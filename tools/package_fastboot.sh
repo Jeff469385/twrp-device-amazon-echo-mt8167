@@ -55,13 +55,15 @@ for tool in run_crumpet_fastboot.py lk_fastboot.py build_crumpet_fastboot.py \
   install_bootchain.py build_bootchain.py device_data.py firmware_formats.py \
   firmware_profile.py firmware_dtb.py donor_ota.py slot_loader.py lk_bootargs.py \
   sepolicy_patch.py patch_fireos_root_adb.py \
-  install_slot.py install_transaction.py backup_device.py finish_install.py; do
+  install_slot.py install_transaction.py backup_device.py finish_install.py install_crumpet.py; do
   cp "$REPO/tools/$tool" "$PKG/tools/"
 done
 cp "$REPO/tools/echomuse-install.example.json" "$PKG/echomuse-install.json"
 cp "$REPO/tools/Install-Crumpet.ps1" "$PKG/"
+cp "$REPO/tools/install-crumpet.sh" "$PKG/"
+chmod 0755 "$PKG/install-crumpet.sh"
 cp -r "$REPO/assets" "$PKG/"
-cp "$REPO/tests/test_fastboot.py" "$REPO/tests/test_bootchain.py" "$REPO/tests/test_donor_ota.py" "$REPO/tests/test_root_adb.py" "$REPO/tests/test_install_slot.py" "$REPO/tests/test_install_transaction.py" "$REPO/tests/test_backup_device.py" "$REPO/tests/test_finish_install.py" "$PKG/tests/"
+cp "$REPO/tests/test_fastboot.py" "$REPO/tests/test_bootchain.py" "$REPO/tests/test_donor_ota.py" "$REPO/tests/test_root_adb.py" "$REPO/tests/test_install_crumpet.py" "$REPO/tests/test_install_slot.py" "$REPO/tests/test_install_transaction.py" "$REPO/tests/test_backup_device.py" "$REPO/tests/test_finish_install.py" "$PKG/tests/"
 cp "$REPO/tests/test_rollback_native.py" "$REPO/tests/rollback_mtd_harness.c" "$REPO/tests/ubi_node_harness.c" "$PKG/tests/"
 cp "$REPO/crumpet/HOST-INSTALLER.md" "$PKG/README.md"
 cp "$REPO/crumpet/FASTBOOT.md" "$PKG/BUILD.md"

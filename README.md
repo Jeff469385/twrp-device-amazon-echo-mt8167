@@ -13,7 +13,7 @@ Prebuilt, self-contained bundles (`crumpet-twrp-fastboot.zip` + `.sha256`) are p
 ## What This Provides (`crumpet`)
 
 - **RAM-only TWRP via stock LK Fastboot** (`crumpet-twrp.bin` + `tools/run_crumpet_fastboot.py`) — boots TWRP directly into RAM without touching NAND, capturing the unit's original IDME, devinfo, and preloader ATAGs.
-- **Interactive Windows Installer Wizard** (`Install-Crumpet.ps1`) with three modes:
+- **Interactive Installer Wizard** (`Install-Crumpet.ps1` on Windows, `./install-crumpet.sh` on Linux/macOS) with three modes:
   1. **Bootchain patch + Boot/System images** — flashes custom `boot.img` and `system.img` pairs (e.g. EchoMuse) into the inactive A/B slot with mandatory pre-write snapshots, automatic rollback on error, optional Wi-Fi/ADB provisioning (`echomuse-install.json`), slot activation, and clean unmount/poweroff.
   2. **Bootchain patch only (`-BootchainOnly`)** — installs or verifies the Preloader/TEE1 bootchain patch (including Action-button LK Fastboot and software dummy MEID `EchoMuseDummyID1`) while leaving Boot, System, active slot, and Userdata completely untouched.
   3. **Bootchain patch + FireOS Root-ADB (`-RootAdb`)** — enables **USB + WLAN (`tcp/5555`) Root-ADB** (or USB-only with `-UsbOnly`) on stock FireOS by reading and patching the Dot's own `boot` and read-only `system` partitions in RAM-TWRP:
@@ -24,7 +24,9 @@ Prebuilt, self-contained bundles (`crumpet-twrp-fastboot.zip` + `.sha256`) are p
 - **Full NAND Partition Backup & Rollback** — `tools/backup_device.py` backs up all TWRP-visible MTD partitions with double-read SHA-256 verification; `tools/install_transaction.py` snapshots affected partitions before writing and automatically restores them on failure.
 - **OEM-Free Bootchain Assets** — `assets/bootchain/` contains only metadata and self-authored patches. The two signed Fire OS 6.5.4.8 (`NS6548/3252`) donor components (~2.2 MiB) are extracted and SHA-256-verified on demand via `tools/donor_ota.py` (from Amazon's official OTA CDN or a local OTA file) and cached locally under `donor-cache/`.
 
-## Prerequisites (Windows)
+## Prerequisites
+
+### Windows
 
 - **Python 3.9+** (`pyusb`, `libusb-package`, and `keystone-engine` are installed automatically by the wizard if missing)
 - **Android Platform Tools** (`adb.exe` on `PATH`, or pass `-Adb <path>`)
@@ -32,6 +34,16 @@ Prebuilt, self-contained bundles (`crumpet-twrp-fastboot.zip` + `.sha256`) are p
   - Crumpet Fastboot (`VID_0BB4&PID_0C01`) bound to **WinUSB** (e.g. via [Zadig](https://zadig.akeo.ie/))
   - Standard Android USB ADB driver for TWRP recovery
 - **Cables**: Micro-USB **data** cable (the USB port is under the rubber base pad) and the Echo Dot power adapter
+
+### Linux / macOS
+- **Python 3.9+** (`python3-venv` on Debian/Ubuntu; the wizard automatically creates a local `.venv` and installs `pyusb` and `keystone-engine` if missing)
+- **Android Platform Tools** (`adb` on `PATH`, e.g. `sudo apt install adb`, or pass `--adb <path>`)
+- **libusb 1.0** (e.g. `sudo apt install libusb-1.0-0` on Debian/Ubuntu, `brew install libusb` on macOS)
+- **Linux USB permissions** (no Zadig/WinUSB needed): either run `./install-crumpet.sh` with `sudo` or add a udev rule once:
+  ```bash
+  echo 'SUBSYSTEM=="usb", ATTR{idVendor}=="0bb4", ATTR{idProduct}=="0c01", MODE="0666"' | sudo tee /etc/udev/rules.d/51-crumpet-fastboot.rules
+  sudo udevadm control --reload-rules && sudo udevadm trigger
+  ```
 
 ## Entering Fastboot on Crumpet
 
@@ -42,7 +54,7 @@ Prebuilt, self-contained bundles (`crumpet-twrp-fastboot.zip` + `.sha256`) are p
 
 Once Windows detects the Fastboot USB interface (`0BB4:0C01`), you can release the button.
 
-## Quick Start (Windows)
+## Quick Start
 
 1. Download and extract the entire `crumpet-twrp-fastboot.zip` into one folder.
 2. Open PowerShell in that folder and start the interactive wizard:
@@ -69,6 +81,33 @@ powershell.exe -NoProfile -File .\Install-Crumpet.ps1 -RootAdb -UsbOnly -AdbPubl
 # Offline preflight checks
 powershell.exe -NoProfile -File .\Install-Crumpet.ps1 -BootchainOnly -CheckOnly
 powershell.exe -NoProfile -File .\Install-Crumpet.ps1 -RootAdb -CheckOnly
+```
+
+### Linux / macOS
+
+```bash
+chmod +x ./install-crumpet.sh
+./install-crumpet.sh
+```
+
+Direct mode flags on Linux / macOS:
+
+```bash
+# Mode 1: Bootchain patch + Boot/System images
+./install-crumpet.sh --images /path/to/images
+
+# Mode 2: Bootchain patch only
+./install-crumpet.sh --bootchain-only
+
+# Mode 3: Bootchain patch + FireOS Root-ADB (USB + WLAN tcp/5555)
+./install-crumpet.sh --root-adb
+
+# Mode 3 (USB only, custom ADB public key)
+./install-crumpet.sh --root-adb --usb-only --adb-public-key ~/.android/adbkey.pub
+
+# Offline preflight checks
+./install-crumpet.sh --bootchain-only --check-only
+./install-crumpet.sh --root-adb --check-only
 ```
 
 Useful optional flags: `-Python <path>`, `-Adb <path>`, `-LibusbDir <dir>`, `-Config <json>`, `-DonorOta <ota.bin>`, `-DonorDir <dir>`, `-DownloadDonor`.

@@ -158,7 +158,10 @@ profile over UBI and does not write UBI, misc, boot A/B or identity partitions.
 ### Install Boot and System images from a PC
 
 On Windows, run `powershell.exe -NoProfile -File .\Install-Crumpet.ps1` from
-the extracted bundle. All wizard prompts and messages are in English. Type
+the extracted bundle. On Linux/macOS, run `./install-crumpet.sh` (which launches
+`tools/install_crumpet.py`, supports the same three interactive/CLI modes via
+`--images`, `--bootchain-only`, and `--root-adb`, and automatically creates a
+bundle-local `.venv` for `pyusb`/`keystone-engine` on PEP 668 Linux systems). All wizard prompts and messages are in English. Type
 `YES` to confirm flashing; backup choices use `Y`/`N`, with Enter selecting Yes.
 When launched without `-Images`, `-Config`, `-BootchainOnly`, or `-RootAdb`, the wizard asks
 which mode to run:
