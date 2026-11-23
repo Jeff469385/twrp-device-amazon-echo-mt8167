@@ -1,0 +1,14 @@
+{
+  "slot_entry_sha256": "16e13fcb79d43b941d1d1fcee87b6f2c23c5e7f673fd3021c80dc024ac65c299",
+  "busybox_sha256": "940d54b9069f23e51b2425471318a8b8930891132ac4eb3d2421dfcbb1579287",
+  "adbd_patches": [
+    {
+      "name": "fireos-ns6575-8349n",
+      "source_sha256": "977fd1ad2dbcc751699005005d1ed1e9930ec5972ab1178438b00619e0f12131",
+      "offset": 1430,
+      "expected_hex": "19f02dfb",
+      "replacement_hex": "012000bf",
+      "patched_sha256": "cf9aad2ceb25219201144570a754c09a1d5184c80f20ce08ed6517fb017c9b64"
+    }
+  ]
+}

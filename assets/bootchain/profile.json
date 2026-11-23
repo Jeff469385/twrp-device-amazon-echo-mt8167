@@ -1,0 +1,54 @@
+{
+  "format": 2,
+  "hashes": {
+    "firmware_bridge.bin": "350f7636646ab3795cb84670dcd81e55341fde76005f45ef983d3c7fb40e8350",
+    "block4_bootstrap_patch.bin": "e04802b321e06f62320e04d3880b47bac63eb34c1a4bfb815b77ba958e249b15"
+  },
+  "derived_hashes": {
+    "block4_bootstrap.bin": "f8eee8ed46f43d7bb9f4166c7157490af9857151451fbd3ba8f4f589b34c934b",
+    "tee1_block0.bin": "a2d51efe724fd297a65f21812919902f9de5d3e56afb908009e845f91ec9e504",
+    "tee1_zero_block": "8a39d2abd3999ab73c34db2476849cddf303ce389b35826850f9a700589b4a90",
+    "stock_pvt.dtb": "d83ae5489b7a3bb6b7d1a86dd45192cc2656aed47cb06caf9dae8988f98da766",
+    "firmware_template.dtb": "c986c803991cf46e8be9f253a4e6c1c1e75cbf2504506a152e369f921676bef2",
+    "oem_code.bin": "c9c9da590777086f95c12ef7471dfc333bd1b6f5c5e7cf512223394e91327cc7"
+  },
+  "stock_reference": {
+    "boot0_brlyt_sha256": "a3f0a02da35987144da0b011d79c25e82ea53eb8106021fb96c994c029aa22a0",
+    "boot0_tail_sha256": "acf70b4852c7efc0c09de8776cbe9b5d555003e0e1622692f9bed180f01ea8a9",
+    "boot0_after_donor_sha256": "bce7d4c01f5062bdb48159d467f9bbdbc2e2acfe72d31b4a24c4e951670ea074",
+    "oem_code_offset": 33536,
+    "oem_code_size": 150784,
+    "tee1_size": 5242880,
+    "tee1_blocks_sha256": {
+      "0": "b2be7882a07971eb83b2b720a0c7fe4ded8cb0b8b98aeaa34002712fe8c48a5a",
+      "1": "69ac15c9f54e5f4dfea7527dcca6df999f61740e526c6fb0d68b91e5baba54e3",
+      "2": "d468a75e65752dd1a60e1a573c9e04bf62942d60dea4ae8870cc5e155ff1a1a8",
+      "3": "f338ba8a8950fa6d12cedf97e69890215ae4ce73ad80d6f8ca68a1bcf9f5ddf1",
+      "4": "748053110d9ef28a087e85622be02dec11c718aede29338ba92aed400a0b00e3",
+      "11": "3b874d3ba46c638fc3094f8e92fb744ca974893873f8885f54e23760f9b6311b"
+    },
+    "lk_body_size": 233532,
+    "lk_body_sha256": "088639251451affc04b21b8491fe46b0e315c307d1fb4f14033aeee812be5b41",
+    "lk_selectors": {
+      "0180001500020021": "amzn,crumpet-mp-prq",
+      "0180001400020018": "amzn,crumpet-pvt",
+      "0180001300020018": "amzn,crumpet-dvt",
+      "0180000210020018": "amzn,crumpet-evt1",
+      "0180000200020018": "amzn,crumpet-evt",
+      "0180000100020018": "amzn,crumpet-hvt",
+      "ffffff0000000000": "amzn,crumpet"
+    }
+  },
+  "donor_ota": {
+    "version": "Fire OS 6.5.4.8 (NS6548/3252)",
+    "url": "https://d1s31zyz7dcc2d.cloudfront.net/9706cd977e5ea2ca8a021c3cadb620ce/update-kindle-crumpet-NS6548_user_3252_0005805749380.bin",
+    "ota_md5": "51fd9be15b07b0dbba8e432e7800ffbb",
+    "preloader_sha256": "a5b30bff5dc20e7f426e45197b77f175a6d986ecb9329c6e96767b21a04cd2a5",
+    "preloader_size": 184320,
+    "atf_sha256": "7a67d27a1daf5738d0ebeae3c2b9eb9646381f65936b13af8cbeb2f8ff0cd039",
+    "atf_size": 59392
+  },
+  "source": "Self-authored loader pieces; OEM donor components extracted from official Fire OS 6.5.4.8 (NS6548/3252) OTA",
+  "dummy_meid": "EchoMuseDummyID1",
+  "hardware_profile": "Crumpet PVT; 256 MiB RAM; 512 MiB NAND"
+}
