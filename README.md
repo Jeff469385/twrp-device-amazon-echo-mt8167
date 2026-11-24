@@ -6,6 +6,9 @@ Fork of [`R0rt1z2/twrp_device_amazon_echo-mt8167`](https://github.com/R0rt1z2/tw
 
 No BROM access is required, and no Amazon firmware binaries are stored in this repository.
 
+> [!WARNING]
+> **Permanent brick risk without BROM access:** Installing the persistent bootchain patch modifies the early boot stages (`brhgptpl_0` Preloader and `tee1`). If an error or power loss occurs during these writes—or if an unsupported hardware/firmware variant fails early boot—**there is no software recovery path without BROM access**, which can **permanently brick the device**. Always take the full NAND backup offered by the installer, keep power connected throughout flashing, and proceed at your own risk.
+
 ## Download
 
 Prebuilt, self-contained bundles (`crumpet-twrp-fastboot.zip` + `.sha256`) are published under [**GitHub Releases**](https://github.com/Devily0204/twrp_device_amazon_echo-mt8167/releases/latest).
@@ -125,5 +128,5 @@ Useful optional flags: `-Python <path>`, `-Adb <path>`, `-LibusbDir <dir>`, `-Co
 
 ## Credits & Open-Source Notices
 
-- Upstream MT8167 TWRP device tree: [`R0rt1z2/twrp_device_amazon_echo-mt8167`](https://github.com/R0rt1z2/twrp_device_amazon_echo-mt8167)
+- **[@R0rt1z2](https://github.com/R0rt1z2)** — author of the upstream MT8167 TWRP device tree ([`R0rt1z2/twrp_device_amazon_echo-mt8167`](https://github.com/R0rt1z2/twrp_device_amazon_echo-mt8167)) and the foundation behind many Amazon Echo unlocks; this repository and solution would likely not exist without his work.
 - `assets/root-adb/busybox` is a statically linked ARM **BusyBox v1.38.0** binary (licensed under GPLv2), used in the optional Root-ADB initramfs overlay.
