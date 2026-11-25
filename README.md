@@ -1,6 +1,6 @@
 # TWRP Device Tree & Host Installer for Amazon Echo MT8167 (`crumpet`)
 
-> Developed by [devily (@Devily0204)](https://github.com/Devily0204) and [@seborbie](https://github.com/seborbie).
+> Developed together with [@seborbie](https://github.com/seborbie).
 
 Fork of [`R0rt1z2/twrp_device_amazon_echo-mt8167`](https://github.com/R0rt1z2/twrp_device_amazon_echo-mt8167) with full **Echo Dot 3rd Gen Refresh (`crumpet`)** RAM-TWRP Fastboot booting, a Windows installation wizard, NAND backup & transaction rollback tooling, an OEM-free persistent bootchain installer, and an on-device FireOS Root-ADB (USB + WLAN) patcher.
 
@@ -128,5 +128,6 @@ Useful optional flags: `-Python <path>`, `-Adb <path>`, `-LibusbDir <dir>`, `-Co
 
 ## Credits & Open-Source Notices
 
+- **[devily (@Devily0204)](https://github.com/Devily0204)** — co-developer of the Crumpet TWRP device tree and host installer.
 - **[@R0rt1z2](https://github.com/R0rt1z2)** — author of the upstream MT8167 TWRP device tree ([`R0rt1z2/twrp_device_amazon_echo-mt8167`](https://github.com/R0rt1z2/twrp_device_amazon_echo-mt8167)) and the foundation behind many Amazon Echo unlocks; this repository and solution would likely not exist without his work.
 - `assets/root-adb/busybox` is a statically linked ARM **BusyBox v1.38.0** binary (licensed under GPLv2), used in the optional Root-ADB initramfs overlay.
