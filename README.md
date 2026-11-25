@@ -1,6 +1,6 @@
 # TWRP Device Tree & Host Installer for Amazon Echo MT8167 (`crumpet`)
 
-> Developed together with [@seborbie](https://github.com/seborbie).
+> Developed by [devily (@Devily0204)](https://github.com/Devily0204) and [@seborbie](https://github.com/seborbie).
 
 Fork of [`R0rt1z2/twrp_device_amazon_echo-mt8167`](https://github.com/R0rt1z2/twrp_device_amazon_echo-mt8167) with full **Echo Dot 3rd Gen Refresh (`crumpet`)** RAM-TWRP Fastboot booting, a Windows installation wizard, NAND backup & transaction rollback tooling, an OEM-free persistent bootchain installer, and an on-device FireOS Root-ADB (USB + WLAN) patcher.
 
