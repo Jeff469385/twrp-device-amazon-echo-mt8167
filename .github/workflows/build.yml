@@ -8,14 +8,15 @@ jobs:
     runs-on: ubuntu-22.04
 
     steps:
-      - name: Install dependencies
+      - name: Install system dependencies
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y \
             git-core gnupg flex bison gperf build-essential \
             zip curl zlib1g-dev libc6-dev-i386 libncurses5-dev \
-            libssl-dev libxml2-utils xsltproc python3 python3-pip bc \
-            ccache gcc-arm-linux-gnueabi binutils-arm-linux-gnueabi
+            libssl-dev libxml2-utils xsltproc python3 python3-pip \
+            python3-venv bc ccache \
+            gcc-arm-linux-gnueabi binutils-arm-linux-gnueabi
 
       - name: Install repo tool
         run: |
@@ -44,27 +45,37 @@ jobs:
             https://github.com/${{ github.repository }} \
             ~/twrp/device/amazon/mt8167
 
+      - name: Show available lunch targets (for debugging)
+        run: |
+          cd ~/twrp
+          source build/envsetup.sh
+          lunch 2>&1 | grep -i "crumpet\|donut\|cupcake" || echo "(no crumpet target found in menu)"
+        continue-on-error: true
+
       - name: Build recovery image
         run: |
           cd ~/twrp
           source build/envsetup.sh
-          # If twrp_crumpet-eng fails, check crumpet/AndroidProducts.mk for the real product name
           lunch twrp_crumpet-eng
           mka recoveryimage ALLOW_MISSING_DEPENDENCIES=true -j$(nproc)
 
       - name: Package fastboot bundle
         run: |
-          cd ~/twrp
-          RECOVERY="out/target/product/crumpet/recovery.img"
-          REPO="device/amazon/mt8167"
-          bash "$REPO/tools/package_fastboot.sh" "$RECOVERY" "$REPO"
+          REPO_PATH="$HOME/twrp/device/amazon/mt8167"
+          RECOVERY="$HOME/twrp/out/target/product/crumpet/recovery.img"
+          OUT="$HOME/bundle_out"
+          mkdir -p "$OUT"
+          bash "$REPO_PATH/tools/package_fastboot.sh" \
+            --repo "$REPO_PATH" \
+            --recovery "$RECOVERY" \
+            --output "$OUT"
 
-      - name: Upload ZIP
+      - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
           name: crumpet-twrp-fastboot
           path: |
-            ~/twrp/crumpet-twrp-fastboot.zip
-            ~/twrp/crumpet-twrp-fastboot.zip.sha256
+            ~/bundle_out/crumpet-twrp-fastboot.zip
+            ~/bundle_out/crumpet-twrp-fastboot.zip.sha256
             ~/twrp/out/target/product/crumpet/recovery.img
           if-no-files-found: warn
