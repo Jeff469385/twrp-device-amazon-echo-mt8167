@@ -1,0 +1,70 @@
+name: Build crumpet-twrp-fastboot.zip
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y \
+            git-core gnupg flex bison gperf build-essential \
+            zip curl zlib1g-dev libc6-dev-i386 libncurses5-dev \
+            libssl-dev libxml2-utils xsltproc python3 python3-pip bc \
+            ccache gcc-arm-linux-gnueabi binutils-arm-linux-gnueabi
+
+      - name: Install repo tool
+        run: |
+          mkdir -p ~/.local/bin
+          curl -fsSL https://storage.googleapis.com/git-repo-downloads/repo \
+            -o ~/.local/bin/repo
+          chmod a+x ~/.local/bin/repo
+          echo "$HOME/.local/bin" >> $GITHUB_PATH
+
+      - name: Configure git identity (required by repo)
+        run: |
+          git config --global user.name "build-bot"
+          git config --global user.email "build@localhost"
+
+      - name: Sync minimal TWRP source tree
+        run: |
+          mkdir ~/twrp && cd ~/twrp
+          repo init --depth=1 \
+            -u https://github.com/minimal-manifest-twrp/platform_manifest_twrp_aosp.git \
+            -b twrp-12.1
+          repo sync -j4 --no-tags --no-clone-bundle --force-sync
+
+      - name: Clone device tree
+        run: |
+          git clone --depth=1 \
+            https://github.com/${{ github.repository }} \
+            ~/twrp/device/amazon/mt8167
+
+      - name: Build recovery image
+        run: |
+          cd ~/twrp
+          source build/envsetup.sh
+          # If twrp_crumpet-eng fails, check crumpet/AndroidProducts.mk for the real product name
+          lunch twrp_crumpet-eng
+          mka recoveryimage ALLOW_MISSING_DEPENDENCIES=true -j$(nproc)
+
+      - name: Package fastboot bundle
+        run: |
+          cd ~/twrp
+          RECOVERY="out/target/product/crumpet/recovery.img"
+          REPO="device/amazon/mt8167"
+          bash "$REPO/tools/package_fastboot.sh" "$RECOVERY" "$REPO"
+
+      - name: Upload ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: crumpet-twrp-fastboot
+          path: |
+            ~/twrp/crumpet-twrp-fastboot.zip
+            ~/twrp/crumpet-twrp-fastboot.zip.sha256
+            ~/twrp/out/target/product/crumpet/recovery.img
+          if-no-files-found: warn
