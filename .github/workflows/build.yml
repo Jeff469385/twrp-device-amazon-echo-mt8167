@@ -52,6 +52,13 @@ jobs:
           cat > .repo/local_manifests/device.xml << 'EOF'
           <?xml version="1.0" encoding="UTF-8"?>
           <manifest>
+            <!-- The amazon-oss pinned commit is private; use TeamWin's public android-9.0 instead -->
+            <remove-project name="android_bootable_recovery"/>
+            <project name="android_bootable_recovery"
+                     path="bootable/recovery"
+                     remote="TeamWin"
+                     revision="android-9.0"
+                     clone-depth="1"/>
             <remote name="gh" fetch="https://github.com/"/>
             <project name="${{ github.repository }}"
                      path="device/amazon/mt8167-echo"
@@ -61,6 +68,11 @@ jobs:
           </manifest>
           EOF
           repo sync -j4 --no-tags --no-clone-bundle --force-sync
+
+      - name: Apply crumpet NAND patch to recovery
+        run: |
+          python3 /build/device/amazon/mt8167-echo/tools/prepare_recovery.py \
+            /build/bootable/recovery
 
       - name: Build recovery image
         run: |
