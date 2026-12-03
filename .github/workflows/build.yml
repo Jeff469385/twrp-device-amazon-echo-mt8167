@@ -5,77 +5,86 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
+    container:
+      image: ubuntu:20.04
+
+    defaults:
+      run:
+        shell: bash
+
+    env:
+      JAVA_HOME: /usr/lib/jvm/java-8-openjdk-amd64
+      LANG: C
+      LC_ALL: C
 
     steps:
       - name: Install system dependencies
+        env:
+          DEBIAN_FRONTEND: noninteractive
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y \
+          apt-get update -qq
+          apt-get install -y \
             git-core gnupg flex bison gperf build-essential \
             zip curl zlib1g-dev libc6-dev-i386 libncurses5-dev \
-            libssl-dev libxml2-utils xsltproc python3 python3-pip \
-            python3-venv bc ccache \
+            libssl-dev libxml2-utils xsltproc \
+            python3 python3-pip python3-venv python2.7 \
+            bc ccache openjdk-8-jdk \
             gcc-arm-linux-gnueabi binutils-arm-linux-gnueabi
-
-      - name: Install repo tool
-        run: |
-          mkdir -p ~/.local/bin
+          ln -sf /usr/bin/python2.7 /usr/local/bin/python
           curl -fsSL https://storage.googleapis.com/git-repo-downloads/repo \
-            -o ~/.local/bin/repo
-          chmod a+x ~/.local/bin/repo
-          echo "$HOME/.local/bin" >> $GITHUB_PATH
+            -o /usr/local/bin/repo
+          chmod a+x /usr/local/bin/repo
 
-      - name: Configure git identity (required by repo)
+      - name: Configure git
         run: |
           git config --global user.name "build-bot"
           git config --global user.email "build@localhost"
+          git config --global color.ui false
 
-      - name: Sync minimal TWRP source tree
+      - name: Sync build tree
         run: |
-          mkdir ~/twrp && cd ~/twrp
+          mkdir /build && cd /build
           repo init --depth=1 \
-            -u https://github.com/minimal-manifest-twrp/platform_manifest_twrp_aosp.git \
-            -b twrp-12.1
+            --manifest-url=https://github.com/${{ github.repository }}.git \
+            --manifest-name=crumpet-bundle/proxmox-vm/cloud-current-manifest.xml
+          mkdir -p .repo/local_manifests
+          cat > .repo/local_manifests/device.xml << 'EOF'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <manifest>
+            <remote name="gh" fetch="https://github.com/"/>
+            <project name="${{ github.repository }}"
+                     path="device/amazon/mt8167-echo"
+                     remote="gh"
+                     revision="main"
+                     clone-depth="1"/>
+          </manifest>
+          EOF
           repo sync -j4 --no-tags --no-clone-bundle --force-sync
-
-      - name: Clone device tree
-        run: |
-          git clone --depth=1 \
-            https://github.com/${{ github.repository }} \
-            ~/twrp/device/amazon/mt8167
-
-      - name: Show available lunch targets (for debugging)
-        run: |
-          cd ~/twrp
-          source build/envsetup.sh
-          lunch 2>&1 | grep -i "crumpet\|donut\|cupcake" || echo "(no crumpet target found in menu)"
-        continue-on-error: true
 
       - name: Build recovery image
         run: |
-          cd ~/twrp
+          cd /build
+          export PATH="$JAVA_HOME/bin:$PATH"
+          export BUILD_USERNAME=builder BUILD_HOSTNAME=crumpet-cloud
           source build/envsetup.sh
-          lunch twrp_crumpet-eng
+          lunch omni_crumpet-eng
           mka recoveryimage ALLOW_MISSING_DEPENDENCIES=true -j$(nproc)
 
       - name: Package fastboot bundle
         run: |
-          REPO_PATH="$HOME/twrp/device/amazon/mt8167"
-          RECOVERY="$HOME/twrp/out/target/product/crumpet/recovery.img"
-          OUT="$HOME/bundle_out"
-          mkdir -p "$OUT"
-          bash "$REPO_PATH/tools/package_fastboot.sh" \
-            --repo "$REPO_PATH" \
-            --recovery "$RECOVERY" \
-            --output "$OUT"
+          mkdir /bundle_out
+          bash /build/device/amazon/mt8167-echo/tools/package_fastboot.sh \
+            --repo /build/device/amazon/mt8167-echo \
+            --recovery /build/out/target/product/crumpet/recovery.img \
+            --output /bundle_out
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
           name: crumpet-twrp-fastboot
           path: |
-            ~/bundle_out/crumpet-twrp-fastboot.zip
-            ~/bundle_out/crumpet-twrp-fastboot.zip.sha256
-            ~/twrp/out/target/product/crumpet/recovery.img
+            /bundle_out/crumpet-twrp-fastboot.zip
+            /bundle_out/crumpet-twrp-fastboot.zip.sha256
+            /build/out/target/product/crumpet/recovery.img
           if-no-files-found: warn
