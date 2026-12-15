@@ -89,11 +89,18 @@ jobs:
           cd /build
           # lunch always shells out to vendor/omni/build/tools/roomservice.py, which
           # locates the device tree by a bare TARGET_PRODUCT-minus-prefix folder-name
-          # match (device/<vendor>/crumpet), not by reading AndroidProducts.mk. Our
+          # match (device/<vendor>/crumpet), not by reading AndroidProducts.mk — our
           # tree lives at device/amazon/mt8167-echo, which AndroidProducts.mk itself
-          # resolves fine — this alias only exists to satisfy roomservice's naive check.
+          # resolves fine on its own.
+          #
+          # This MUST be an empty real directory, not a symlink: product_config.mk
+          # discovers AndroidProducts.mk via `find -L`, which follows symlinks — a
+          # symlink here would make the same AndroidProducts.mk reachable under two
+          # path strings and get TARGET_PRODUCT=omni_crumpet rejected as "ambiguous".
+          # An empty dir satisfies roomservice.py's bare isdir() check without ever
+          # giving find -L an AndroidProducts.mk to find.
           test -d device/amazon/mt8167-echo || { echo "::error::device/amazon/mt8167-echo missing after sync"; exit 1; }
-          ln -s mt8167-echo device/amazon/crumpet
+          mkdir -p device/amazon/crumpet
 
       - name: Apply crumpet NAND patch to recovery
         run: |
