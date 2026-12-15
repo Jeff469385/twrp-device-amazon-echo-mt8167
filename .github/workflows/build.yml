@@ -3,6 +3,9 @@ name: Build crumpet-twrp-fastboot.zip
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -42,6 +45,9 @@ jobs:
           git config --global user.email "build@localhost"
           git config --global color.ui false
 
+      - name: Check disk space (before sync)
+        run: df -h
+
       - name: Sync build tree
         run: |
           mkdir /build && cd /build
@@ -52,7 +58,13 @@ jobs:
           cat > .repo/local_manifests/device.xml << 'EOF'
           <?xml version="1.0" encoding="UTF-8"?>
           <manifest>
-            <!-- The amazon-oss pinned commit is private; use TeamWin's public android-9.0 instead -->
+            <!-- The manifest pins android_bootable_recovery to commit c01e81879d...,
+                 which no longer exists anywhere in amazon-oss/android_bootable_recovery's
+                 history (verified directly — all branches searched, not there; not a
+                 privacy/access issue). Likely rewritten upstream since the manifest was
+                 generated. Substituting TeamWin's public android-9.0 branch as the
+                 closest available equivalent; the overlay-verification step below
+                 confirms whether that substitution actually holds up. -->
             <remove-project name="android_bootable_recovery"/>
             <project name="android_bootable_recovery"
                      path="bootable/recovery"
@@ -69,6 +81,20 @@ jobs:
           EOF
           repo sync -j4 --no-tags --no-clone-bundle --force-sync
 
+      - name: Check disk space (after sync)
+        run: df -h
+
+      - name: Alias device directory for roomservice
+        run: |
+          cd /build
+          # lunch always shells out to vendor/omni/build/tools/roomservice.py, which
+          # locates the device tree by a bare TARGET_PRODUCT-minus-prefix folder-name
+          # match (device/<vendor>/crumpet), not by reading AndroidProducts.mk. Our
+          # tree lives at device/amazon/mt8167-echo, which AndroidProducts.mk itself
+          # resolves fine — this alias only exists to satisfy roomservice's naive check.
+          test -d device/amazon/mt8167-echo || { echo "::error::device/amazon/mt8167-echo missing after sync"; exit 1; }
+          ln -s mt8167-echo device/amazon/crumpet
+
       - name: Apply crumpet NAND patch to recovery
         run: |
           python3 /build/device/amazon/mt8167-echo/tools/prepare_recovery.py \
@@ -82,6 +108,31 @@ jobs:
           source build/envsetup.sh
           lunch omni_crumpet-eng
           mka recoveryimage ALLOW_MISSING_DEPENDENCIES=true -j$(nproc)
+          test -s out/target/product/crumpet/recovery.img
+
+      - name: Verify recovery overlay matches device tree
+        run: |
+          cd /build
+          fail=0
+          for name in init.recovery.logd.rc init.recovery.nano.rc init.recovery.vold_decrypt.rc; do
+            source_file="device/amazon/mt8167-echo/crumpet/recovery/root/$name"
+            output_file="out/target/product/crumpet/recovery/root/$name"
+            if [ ! -s "$output_file" ]; then
+              echo "::error::missing init import config: $output_file"
+              fail=1
+              continue
+            fi
+            if ! cmp -s "$source_file" "$output_file"; then
+              echo "::error::init import config differs from overlay: $name"
+              fail=1
+              continue
+            fi
+            echo "VERIFIED: $name"
+          done
+          if [ "$fail" -ne 0 ]; then
+            echo "::error::recovery.img built, but the amazon/crumpet overlay did not land correctly — most likely fallout from the TeamWin substitution. Do not flash this image."
+            exit 1
+          fi
 
       - name: Package fastboot bundle
         run: |
@@ -100,3 +151,12 @@ jobs:
             /bundle_out/crumpet-twrp-fastboot.zip.sha256
             /build/out/target/product/crumpet/recovery.img
           if-no-files-found: warn
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: crumpet-twrp-fastboot build ${{ github.run_number }}
+          files: |
+            /bundle_out/crumpet-twrp-fastboot.zip
+            /bundle_out/crumpet-twrp-fastboot.zip.sha256
