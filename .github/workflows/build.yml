@@ -31,6 +31,7 @@ jobs:
             git-core gnupg flex bison gperf build-essential \
             zip curl zlib1g-dev libc6-dev-i386 libncurses5-dev \
             libssl-dev libxml2-utils xsltproc libtinfo5 libncurses5 \
+            rsync \
             python3 python3-pip python3-venv python2.7 \
             bc ccache openjdk-8-jdk \
             gcc-arm-linux-gnueabi binutils-arm-linux-gnueabi
