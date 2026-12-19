@@ -118,6 +118,20 @@ jobs:
           mka recoveryimage ALLOW_MISSING_DEPENDENCIES=true -j$(nproc)
           test -s out/target/product/crumpet/recovery.img
 
+      - name: Diagnose recovery image size (always runs, even if the build above failed)
+        if: always()
+        run: |
+          cd /build
+          echo "---- Top 25 largest paths under the recovery ramdisk root ----"
+          du -ah out/target/product/crumpet/recovery/root 2>/dev/null | sort -rh | head -25 || true
+          echo
+          if [ -f out/target/product/crumpet/recovery.img ]; then
+            echo "---- recovery.img vs. BOARD_RECOVERYIMAGE_PARTITION_SIZE (16777216) ----"
+            ls -la out/target/product/crumpet/recovery.img
+          else
+            echo "recovery.img was not produced."
+          fi
+
       - name: Verify recovery overlay matches device tree
         run: |
           cd /build
