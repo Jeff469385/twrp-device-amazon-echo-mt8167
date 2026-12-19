@@ -48,6 +48,10 @@ TW_EXCLUDE_PYTHON := true
 TW_EXCLUDE_BASH := true
 TW_EXCLUDE_NANO := true
 TW_EXCLUDE_MTP := true
+# The companion Java app is for triggering actions from a *running* Android OS;
+# irrelevant here (flashing happens over fastboot from a PC), and the single
+# biggest easy win against the 16 MiB ceiling above.
+TW_EXCLUDE_TWRPAPP := true
 TARGET_USERIMAGES_USE_F2FS := false
 
 # Android 9 libbacktrace dependencies omitted by the legacy relink file list.
